@@ -15,3 +15,21 @@ updates:
       - "dependabot"
     commit-message:
       prefix: "chore(deps):"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 1
+    groups:
+      actions:
+        patterns: ["*"]
+    labels:
+      - "dependencies"
+      - "dependabot"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
