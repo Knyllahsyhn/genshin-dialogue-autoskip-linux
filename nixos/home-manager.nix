@@ -90,10 +90,10 @@ in
       COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
       PATCH_RADIUS = lib.toString cfg.patchRadius;
       MATCH_FRACTION = formatFloat cfg.matchFraction;
-      CHECKPOINT_PLAYING_ICON = "${cfg.checkpointPlayingIcon.x},${cfg.checkpointPlayingIcon.y}";
-      CHECKPOINT_DIALOGUE_ICON_LOWER = "${cfg.checkpointDialogueIconLower.x},${cfg.checkpointDialogueIconLower.y}";
-      CHECKPOINT_DIALOGUE_ICON_HIGHER = "${cfg.checkpointDialogueIconHigher.x},${cfg.checkpointDialogueIconHigher.y}";
-      CHECKPOINT_LOADING_SCREEN = "${cfg.checkpointLoadingScreen.x},${cfg.checkpointLoadingScreen.y}";
+      CHECKPOINT_PLAYING_ICON = "${lib.toString cfg.checkpointPlayingIcon.x},${lib.toString cfg.checkpointPlayingIcon.y}";
+      CHECKPOINT_DIALOGUE_ICON_LOWER = "${lib.toString cfg.checkpointDialogueIconLower.x},${lib.toString cfg.checkpointDialogueIconLower.y}";
+      CHECKPOINT_DIALOGUE_ICON_HIGHER = "${lib.toString cfg.checkpointDialogueIconHigher.x},${lib.toString cfg.checkpointDialogueIconHigher.y}";
+      CHECKPOINT_LOADING_SCREEN = "${lib.toString cfg.checkpointLoadingScreen.x},${lib.toString cfg.checkpointLoadingScreen.y}";
     };
     
     # Optional: Create a user systemd service (for graphical sessions)
@@ -111,10 +111,10 @@ in
         COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
         PATCH_RADIUS = lib.toString cfg.patchRadius;
         MATCH_FRACTION = formatFloat cfg.matchFraction;
-        CHECKPOINT_PLAYING_ICON = "${cfg.checkpointPlayingIcon.x},${cfg.checkpointPlayingIcon.y}";
-        CHECKPOINT_DIALOGUE_ICON_LOWER = "${cfg.checkpointDialogueIconLower.x},${cfg.checkpointDialogueIconLower.y}";
-        CHECKPOINT_DIALOGUE_ICON_HIGHER = "${cfg.checkpointDialogueIconHigher.x},${cfg.checkpointDialogueIconHigher.y}";
-        CHECKPOINT_LOADING_SCREEN = "${cfg.checkpointLoadingScreen.x},${cfg.checkpointLoadingScreen.y}";
+        CHECKPOINT_PLAYING_ICON = "${lib.toString cfg.checkpointPlayingIcon.x},${lib.toString cfg.checkpointPlayingIcon.y}";
+        CHECKPOINT_DIALOGUE_ICON_LOWER = "${lib.toString cfg.checkpointDialogueIconLower.x},${lib.toString cfg.checkpointDialogueIconLower.y}";
+        CHECKPOINT_DIALOGUE_ICON_HIGHER = "${lib.toString cfg.checkpointDialogueIconHigher.x},${lib.toString cfg.checkpointDialogueIconHigher.y}";
+        CHECKPOINT_LOADING_SCREEN = "${lib.toString cfg.checkpointLoadingScreen.x},${lib.toString cfg.checkpointLoadingScreen.y}";
         # Display / session environment
         # DISPLAY, WAYLAND_DISPLAY, XDG_RUNTIME_DIR are inherited from the graphical session
         # Python path for pygobject
