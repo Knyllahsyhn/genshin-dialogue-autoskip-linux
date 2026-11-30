@@ -138,5 +138,24 @@ the file. Invalid values abort startup with a message naming the key.
 uv run pytest          # unit tests (run without the game/X/uinput)
 ```
 
+## Contributing
+
+Bug reports and pull requests are welcome.
+
+- **Open an issue first** for new features or larger changes, so the scope is
+  clear before you start. Small fixes can go straight to a pull request.
+- **One topic per pull request.** Please send unrelated changes separately.
+- **Describe the change:** what it does, why, and how you tested it (desktop,
+  X11 or Wayland, with or without the game).
+- **Add tests** for changed behavior and run `uv run pytest`.
+- **Open a draft while you are still working**, and mark it ready once it is
+  complete and tested. Please avoid pushing new features during review.
+- **AI-assisted changes are fine** if you have read, understood and tested them
+  yourself.
+- **Packaging** for distributions I don't use is maintained by the community.
+  Links must point to this repository, and build output must not be committed.
+- **Commit messages** follow [Conventional Commits](https://www.conventionalcommits.org),
+  for example `fix(window): handle missing typelibs`.
+
 ## License
 This project is licensed under the terms specified in the [LICENSE](LICENSE) file.
