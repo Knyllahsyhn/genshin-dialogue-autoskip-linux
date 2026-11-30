@@ -7,30 +7,6 @@
   };
 
   outputs = { self, nixpkgs, flake-utils, ... }:
-    let
-      # Default system for top-level outputs
-      defaultSystem = "x86_64-linux";
-      
-      # Base packages for evaluating nixos modules
-      basePkgs = import nixpkgs {
-        system = defaultSystem;
-        overlays = [ self.overlays.default ];
-      };
-      
-      # Import NixOS module (needs lib, pkgs from nixpkgs, not flake utils)
-      nixosModule = import ./nixos/module.nix {
-        lib = basePkgs.lib;
-        pkgs = basePkgs;
-        config = {}; # Empty config - will be provided during evaluation
-      };
-      
-      # Import home-manager module similarly
-      hmModule = import ./nixos/home-manager.nix {
-        lib = basePkgs.lib;
-        pkgs = basePkgs;
-        config = {}; # Empty config - will be provided during evaluation
-      };
-    in
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs {
@@ -46,14 +22,14 @@
 
         devShells.default = pkgs.mkShell {
           name = "genshin-autoskip-dev";
-          
+
           buildInputs = with pkgs; [
             python311
             uv
-            pytest
+            python3Packages.pytest
             genshin-autoskip
           ];
-          
+
           # Add runtime dependencies for development
           LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
             pkgs.libx11
@@ -64,9 +40,13 @@
             pkgs.gst_all_1.gstreamer
             pkgs.gst_all_1.gst-plugins-base
             pkgs.gst_all_1.gst-plugins-good
+            pkgs.gst_all_1.gst-plugins-bad
+            pkgs.gst_all_1.gst-plugins-ugly
+            pkgs.xorg.libXext
+            pkgs.dbus-glib
             pkgs.gobject-introspection
           ];
-          
+
           shellHook = ''
             export PATH="$PWD:$PATH"
             echo "Genshin Autoskip dev environment ready!"
@@ -82,11 +62,11 @@
       overlays.default = final: prev: {
         genshin-autoskip = final.callPackage ./. { };
       };
-      
-      # NixOS module
-      nixosModules.default = nixosModule;
-      
-      # Home-manager module
-      homeManagerModules.default = hmModule;
+
+      # NixOS module (a module function; evaluated against a real NixOS config)
+      nixosModules.default = import ./nixos/module.nix;
+
+      # Home-manager module (a module function; evaluated against a real HM config)
+      homeManagerModules.default = import ./nixos/home-manager.nix;
     };
 }

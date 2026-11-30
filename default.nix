@@ -1,5 +1,5 @@
 # Genshin Dialogue Autoskip - NixOS Support
-{ python3Packages, stdenv, lib, xorg, glib, gtk3, cairo, gobject-introspection, dbus-glib, pipewire, gst_all_1 }:
+{ python3Packages, stdenv, lib, libx11, libxext, gtk3, cairo, gobject-introspection, pipewire, gst_all_1 }:
 
 python3Packages.buildPythonApplication {
   pname = "genshin-autoskip";
@@ -13,7 +13,7 @@ python3Packages.buildPythonApplication {
     hatchling
   ];
   
-  doCheck = false; # Needs X11/Wayland to run tests
+  doCheck = true; # Tests are pure unit tests with mocks
   
   propagatedBuildInputs = with python3Packages; [
     python-xlib
@@ -24,19 +24,15 @@ python3Packages.buildPythonApplication {
   ];
   
   buildInputs = [
-    xorg.libX11
-    xorg.libXext
-    glib
+    libx11
+    libxext
     gtk3
     cairo
     gobject-introspection
-    dbus-glib
     pipewire
     gst_all_1.gstreamer
     gst_all_1.gst-plugins-base
     gst_all_1.gst-plugins-good
-    gst_all_1.gst-plugins-bad
-    gst_all_1.gst-plugins-ugly
   ];
   
   meta = with lib; {

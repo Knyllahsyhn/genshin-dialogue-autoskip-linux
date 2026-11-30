@@ -2,6 +2,10 @@
 
 let
   cfg = config.services.genshin-autoskip;
+
+  # Format a float to at most 3 decimal places, so the env var is a short,
+  # stable string (lib.toString of a float can drift in length for e.g. 1/3).
+  formatFloat = f: builtins.toString (builtins.floor (f * 1000 + 0.5) / 1000.0);
 in
 {
   options.services.genshin-autoskip = {
@@ -87,28 +91,27 @@ in
     hardware.uinput.enable = true;
     
     # Add user to input group if not already
-    users.users.${cfg.user}.extraGroups = lib.mkForce (lib.unique (config.users.users.${cfg.user}.extraGroups ++ [ "input" ]));
+    users.users.${cfg.user}.extraGroups = lib.mkIf (builtins.hasAttr "users" config.users && builtins.hasAttr (cfg.user) config.users.users) (lib.unique (config.users.users.${cfg.user}.extraGroups ++ [ "input" ]));
     
     # Create a systemd user service for running genshin-autoskip
     systemd.user.services.genshin-autoskip = {
       description = "Genshin Impact Dialogue Auto-Skipper";
       after = [ "graphical-session.target" ];
       wants = [ "graphical-session.target" ];
+      wantedBy = [ "graphical-session.target" ];
       environment = {
         NOTIFICATIONS = lib.toString cfg.notifications;
         AUTO_CONFIRM = lib.toString cfg.autoConfirm;
         PLAYING_ICON_COLOR = cfg.playingIconColor;
         COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
         PATCH_RADIUS = lib.toString cfg.patchRadius;
-        MATCH_FRACTION = lib.toString cfg.matchFraction;
+        MATCH_FRACTION = formatFloat cfg.matchFraction;
         CHECKPOINT_PLAYING_ICON = "${cfg.checkpointPlayingIcon.x},${cfg.checkpointPlayingIcon.y}";
         CHECKPOINT_DIALOGUE_ICON_LOWER = "${cfg.checkpointDialogueIconLower.x},${cfg.checkpointDialogueIconLower.y}";
         CHECKPOINT_DIALOGUE_ICON_HIGHER = "${cfg.checkpointDialogueIconHigher.x},${cfg.checkpointDialogueIconHigher.y}";
         CHECKPOINT_LOADING_SCREEN = "${cfg.checkpointLoadingScreen.x},${cfg.checkpointLoadingScreen.y}";
         # Ensure X11/Wayland environment
-        DISPLAY = ":0";
-        XDG_RUNTIME_DIR = "/run/user/${builtins.toString (config.users.users.${cfg.user}.uid or 1000)}";
-        WAYLAND_DISPLAY = "wayland-0";
+        # DISPLAY, WAYLAND_DISPLAY, XDG_RUNTIME_DIR are inherited from the graphical session
         # Python path for pygobject
         GI_TYPELIB_PATH = "${pkgs.gobject-introspection}/lib/girepository-1.0:${pkgs.gtk3}/lib/girepository-1.0:${pkgs.glib}/lib/girepository-1.0";
         GST_PLUGIN_PATH = "${pkgs.gst_all_1.gst-plugins-base}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-good}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-bad}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-ugly}/lib/gstreamer-1.0";
@@ -126,6 +129,6 @@ in
     };
     
     # Add to environment.systemPackages if you want the binary available globally
-    environment.systemPackages = lib.mkForce [ cfg.package ];
+    environment.systemPackages = [ cfg.package ];
   };
 }

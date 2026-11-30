@@ -2,6 +2,10 @@
 
 let
   cfg = config.services.genshin-autoskip;
+
+  # Format a float to at most 3 decimal places, so the env var is a short,
+  # stable string (lib.toString of a float can drift in length for e.g. 1/3).
+  formatFloat = f: builtins.toString (builtins.floor (f * 1000 + 0.5) / 1000.0);
 in
 {
   options.services.genshin-autoskip = {
@@ -85,7 +89,7 @@ in
       PLAYING_ICON_COLOR = cfg.playingIconColor;
       COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
       PATCH_RADIUS = lib.toString cfg.patchRadius;
-      MATCH_FRACTION = lib.toString cfg.matchFraction;
+      MATCH_FRACTION = formatFloat cfg.matchFraction;
       CHECKPOINT_PLAYING_ICON = "${cfg.checkpointPlayingIcon.x},${cfg.checkpointPlayingIcon.y}";
       CHECKPOINT_DIALOGUE_ICON_LOWER = "${cfg.checkpointDialogueIconLower.x},${cfg.checkpointDialogueIconLower.y}";
       CHECKPOINT_DIALOGUE_ICON_HIGHER = "${cfg.checkpointDialogueIconHigher.x},${cfg.checkpointDialogueIconHigher.y}";
@@ -97,12 +101,26 @@ in
       description = "Genshin Impact Dialogue Auto-Skipper";
       after = [ "graphical-session.target" ];
       wants = [ "graphical-session.target" ];
+      wantedBy = [ "default.target" ];
+      enable = true;
       environment = {
-        DISPLAY = ":0";
-        WAYLAND_DISPLAY = "wayland-0";
+        # Application config vars (copied from home.sessionVariables so the service sees them)
+        NOTIFICATIONS = lib.toString cfg.notifications;
+        AUTO_CONFIRM = lib.toString cfg.autoConfirm;
+        PLAYING_ICON_COLOR = cfg.playingIconColor;
+        COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
+        PATCH_RADIUS = lib.toString cfg.patchRadius;
+        MATCH_FRACTION = formatFloat cfg.matchFraction;
+        CHECKPOINT_PLAYING_ICON = "${cfg.checkpointPlayingIcon.x},${cfg.checkpointPlayingIcon.y}";
+        CHECKPOINT_DIALOGUE_ICON_LOWER = "${cfg.checkpointDialogueIconLower.x},${cfg.checkpointDialogueIconLower.y}";
+        CHECKPOINT_DIALOGUE_ICON_HIGHER = "${cfg.checkpointDialogueIconHigher.x},${cfg.checkpointDialogueIconHigher.y}";
+        CHECKPOINT_LOADING_SCREEN = "${cfg.checkpointLoadingScreen.x},${cfg.checkpointLoadingScreen.y}";
+        # Display / session environment
+        # DISPLAY, WAYLAND_DISPLAY, XDG_RUNTIME_DIR are inherited from the graphical session
+        # Python path for pygobject
         GI_TYPELIB_PATH = "${pkgs.gobject-introspection}/lib/girepository-1.0:${pkgs.gtk3}/lib/girepository-1.0:${pkgs.glib}/lib/girepository-1.0";
         GST_PLUGIN_PATH = "${pkgs.gst_all_1.gst-plugins-base}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-good}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-bad}/lib/gstreamer-1.0:${pkgs.gst_all_1.gst-plugins-ugly}/lib/gstreamer-1.0";
-        LD_LIBRARY_PATH = "${pkgs.xorg.libX11}/lib:${pkgs.glib}/lib:${pkgs.gtk3}/lib:${pkgs.cairo}/lib:${pkgs.pipewire}/lib:${pkgs.gst_all_1.gstreamer}/lib:${pkgs.gst_all_1.gst-plugins-base}/lib";
+        LD_LIBRARY_PATH = "${pkgs.libx11}/lib:${pkgs.glib}/lib:${pkgs.gtk3}/lib:${pkgs.cairo}/lib:${pkgs.pipewire}/lib:${pkgs.gst_all_1.gstreamer}/lib:${pkgs.gst_all_1.gst-plugins-base}/lib";
       };
       serviceConfig = {
         ExecStart = "${cfg.package}/bin/genshin-autoskip";
