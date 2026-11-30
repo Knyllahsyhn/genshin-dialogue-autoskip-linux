@@ -153,8 +153,9 @@ def cli() -> None:
     def on_action(action: str) -> None:
         state.status = {"run": "run", "pause": "pause", "exit": "exit"}[action]
         reporter.status_changed(state.status)
-        if cfg.notifications:
-            ui.notify(f"Auto-skip: {state.status.upper()}")
+        # Provide toggle feedback (sound, bell, notification) for run/pause transitions
+        if state.status in ("run", "pause"):
+            ui.toggle_feedback(state.status, cfg)
 
     keyboard = None
     if not args.dry_run:

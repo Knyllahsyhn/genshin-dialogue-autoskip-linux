@@ -154,6 +154,8 @@ cp .env.example .env
 | `COLOR_TOLERANCE` | `10` | Allowed per-channel color deviation |
 | `PATCH_RADIUS` | `3` | Half-size of the pixel box sampled per checkpoint (3 → 7x7) |
 | `MATCH_FRACTION` | `0.34` | Fraction of the box that must match for a checkpoint to trigger |
+| `TOGGLE_SOUND` | `""` (empty) | Path to a sound file to play on toggle (F8/F9). Played via `paplay`/`pw-play`/`play`. Set to empty to disable. |
+| `TOGGLE_BELL` | `false` | Ring terminal bell on toggle (F8/F9). |
 | `CHECKPOINT_*` | see `.env.example` | Checkpoint coordinates in 1080p reference space |
 
 Every key is optional. Environment variables with the same names override

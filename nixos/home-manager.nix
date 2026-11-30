@@ -10,78 +10,90 @@ in
 {
   options.services.genshin-autoskip = {
     enable = lib.mkEnableOption "genshin-autoskip (home-manager)";
-    
+
     package = lib.mkOption {
       type = lib.types.package;
       default = pkgs.genshin-autoskip;
       description = "The genshin-autoskip package to use.";
     };
-    
+
     notifications = lib.mkOption {
       type = lib.types.bool;
       default = true;
       description = "Desktop notifications on start/pause/quit";
     };
-    
+
     autoConfirm = lib.mkOption {
       type = lib.types.bool;
       default = true;
       description = "Auto-confirm the first answer option; false waits for you";
     };
-    
+
     playingIconColor = lib.mkOption {
       type = lib.types.str;
       default = "236,229,216";
       description = "RGB of the dialogue autoplay icon";
     };
-    
+
     colorTolerance = lib.mkOption {
       type = lib.types.int;
       default = 10;
       description = "Allowed per-channel color deviation";
     };
-    
+
     patchRadius = lib.mkOption {
       type = lib.types.int;
       default = 3;
       description = "Half-size of the pixel box sampled per checkpoint (3 → 7x7)";
     };
-    
+
     matchFraction = lib.mkOption {
       type = lib.types.float;
       default = 0.34;
       description = "Fraction of the box that must match for a checkpoint to trigger";
     };
-    
+
+    toggleSound = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Path to a sound file to play on toggle (F8/F9). Supports any format playable by paplay/pw-play/play.";
+    };
+
+    toggleBell = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Ring terminal bell on toggle (F8/F9).";
+    };
+
     checkpointPlayingIcon = lib.mkOption {
       type = lib.types.attrsOf lib.types.int;
       default = { x = 84; y = 46; };
       description = "Playing icon checkpoint coordinates";
     };
-    
+
     checkpointDialogueIconLower = lib.mkOption {
       type = lib.types.attrsOf lib.types.int;
       default = { x = 1301; y = 808; };
       description = "Dialogue icon lower checkpoint coordinates";
     };
-    
+
     checkpointDialogueIconHigher = lib.mkOption {
       type = lib.types.attrsOf lib.types.int;
       default = { x = 1301; y = 790; };
       description = "Dialogue icon higher checkpoint coordinates";
     };
-    
+
     checkpointLoadingScreen = lib.mkOption {
       type = lib.types.attrsOf lib.types.int;
       default = { x = 1200; y = 700; };
       description = "Loading screen checkpoint coordinates";
     };
   };
-  
+
   config = lib.mkIf cfg.enable {
     # Add to home-manager packages
     home.packages = [ cfg.package ];
-    
+
     # Environment variables for the application
     home.sessionVariables = {
       NOTIFICATIONS = lib.toString cfg.notifications;
@@ -90,12 +102,14 @@ in
       COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
       PATCH_RADIUS = lib.toString cfg.patchRadius;
       MATCH_FRACTION = formatFloat cfg.matchFraction;
+      TOGGLE_SOUND = lib.optionalString (cfg.toggleSound != null) cfg.toggleSound;
+      TOGGLE_BELL = lib.toString cfg.toggleBell;
       CHECKPOINT_PLAYING_ICON = "${lib.toString cfg.checkpointPlayingIcon.x},${lib.toString cfg.checkpointPlayingIcon.y}";
       CHECKPOINT_DIALOGUE_ICON_LOWER = "${lib.toString cfg.checkpointDialogueIconLower.x},${lib.toString cfg.checkpointDialogueIconLower.y}";
       CHECKPOINT_DIALOGUE_ICON_HIGHER = "${lib.toString cfg.checkpointDialogueIconHigher.x},${lib.toString cfg.checkpointDialogueIconHigher.y}";
       CHECKPOINT_LOADING_SCREEN = "${lib.toString cfg.checkpointLoadingScreen.x},${lib.toString cfg.checkpointLoadingScreen.y}";
     };
-    
+
     # Optional: Create a user systemd service (for graphical sessions)
     systemd.user.services.genshin-autoskip = {
       description = "Genshin Impact Dialogue Auto-Skipper";
@@ -111,6 +125,8 @@ in
         COLOR_TOLERANCE = lib.toString cfg.colorTolerance;
         PATCH_RADIUS = lib.toString cfg.patchRadius;
         MATCH_FRACTION = formatFloat cfg.matchFraction;
+        TOGGLE_SOUND = lib.optionalString (cfg.toggleSound != null) cfg.toggleSound;
+        TOGGLE_BELL = lib.toString cfg.toggleBell;
         CHECKPOINT_PLAYING_ICON = "${lib.toString cfg.checkpointPlayingIcon.x},${lib.toString cfg.checkpointPlayingIcon.y}";
         CHECKPOINT_DIALOGUE_ICON_LOWER = "${lib.toString cfg.checkpointDialogueIconLower.x},${lib.toString cfg.checkpointDialogueIconLower.y}";
         CHECKPOINT_DIALOGUE_ICON_HIGHER = "${lib.toString cfg.checkpointDialogueIconHigher.x},${lib.toString cfg.checkpointDialogueIconHigher.y}";
