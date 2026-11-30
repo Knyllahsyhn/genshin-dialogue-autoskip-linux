@@ -90,8 +90,8 @@ in
     # Ensure uinput is available
     hardware.uinput.enable = true;
     
-    # Add user to input group if not already
-    users.users.${cfg.user}.extraGroups = lib.mkIf (builtins.hasAttr "users" config.users && builtins.hasAttr (cfg.user) config.users.users) (lib.unique (config.users.users.${cfg.user}.extraGroups ++ [ "input" ]));
+    # Add user to input group
+    users.users.${cfg.user}.extraGroups = lib.mkBefore [ "input" ];
     
     # Create a systemd user service for running genshin-autoskip
     systemd.user.services.genshin-autoskip = {
