@@ -129,7 +129,6 @@ the file. Invalid values abort startup with a message naming the key.
   loading screens are guarded by a checkpoint pixel.
 
 ## TODO
-- Test/include native Wayland support for Genshin running with PROTON_WAYLAND enabled. 
 - Support for ultrawide resolutions. 
 
 ## Development
