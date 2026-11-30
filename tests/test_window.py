@@ -1,3 +1,9 @@
+import sys
+import types
+
+import pytest
+
+import genshin_autoskip
 from genshin_autoskip import window
 
 
@@ -225,3 +231,17 @@ def test_finder_waits_rest_of_grace_for_fresh_game():
     assert finder.portal_due() == 6.0
     clock.t = 6.5
     assert finder() == "portalwin"
+
+
+def test_portal_open_reports_missing_typelib(monkeypatch):
+    def require_version(namespace, version):
+        raise ValueError(f"Namespace {namespace} not available")
+
+    fake_gi = types.ModuleType("gi")
+    fake_gi.require_version = require_version
+    monkeypatch.setitem(sys.modules, "gi", fake_gi)
+    monkeypatch.delitem(sys.modules, "genshin_autoskip.portal", raising=False)
+    monkeypatch.delattr(genshin_autoskip, "portal", raising=False)
+
+    with pytest.raises(window.PortalCancelled, match="Namespace Gst not available"):
+        window._portal_open()

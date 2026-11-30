@@ -201,7 +201,8 @@ def _x11_find():
 def _portal_open():
     try:
         from genshin_autoskip import portal
-    except ImportError as err:
+    except (ImportError, ValueError) as err:
+        # gi.require_version raises ValueError when a typelib is missing
         raise PortalCancelled(f"portal backend unavailable: {err}") from err
     return portal.PortalWindow.open()
 
