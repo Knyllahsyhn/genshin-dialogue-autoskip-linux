@@ -15,7 +15,7 @@ off, see Configuration). UI uses user-friendly rich terminal output.
 
 ### System Requirements
 
- - OS: Linux (tested on CachyOS w/ 7.1.3-2 kernel)
+ - OS: Linux (tested on CachyOS w/ 7.3.6-3 kernel)
  - Display: Genshin running through XWayland, or natively on Wayland with
    xdg-desktop-portal (tested with KDE Plasma) and the GStreamer PipeWire
    plugin (`gst-plugin-pipewire`)
