@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 import subprocess
 import sys
 import termios
@@ -78,6 +79,50 @@ def notify(text: str) -> None:
         )
     except Exception:
         pass
+
+
+def _play_sound(sound_path: str) -> bool:
+    """Play a sound file using available system tools. Returns True on success."""
+    # Try paplay (PulseAudio), pw-play (PipeWire), play (sox)
+    for player in ("paplay", "pw-play", "play"):
+        if shutil.which(player):
+            try:
+                subprocess.Popen(
+                    [player, sound_path],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                )
+                return True
+            except Exception:
+                continue
+    return False
+
+
+def _ring_bell() -> None:
+    """Ring the terminal bell."""
+    sys.stdout.write("\a")
+    sys.stdout.flush()
+
+
+def toggle_feedback(status: str, config: object) -> None:
+    """Provide feedback when toggling auto-skip on/off.
+
+    Args:
+        status: "run" or "pause"
+        config: Config object with notifications, toggle_sound, toggle_bell attributes
+    """
+    # Desktop notification (respects NOTIFICATIONS config)
+    if getattr(config, "notifications", True):
+        notify(f"Auto-skip {'enabled' if status == 'run' else 'paused'}")
+
+    # Sound file playback
+    sound_path = getattr(config, "toggle_sound", None)
+    if sound_path:
+        _play_sound(sound_path)
+
+    # Terminal bell
+    if getattr(config, "toggle_bell", False):
+        _ring_bell()
 
 
 class PlainReporter:

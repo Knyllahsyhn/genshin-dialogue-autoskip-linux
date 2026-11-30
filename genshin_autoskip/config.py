@@ -28,6 +28,8 @@ KNOWN_KEYS = {
     "COLOR_TOLERANCE",
     "PATCH_RADIUS",
     "MATCH_FRACTION",
+    "TOGGLE_SOUND",
+    "TOGGLE_BELL",
     *CHECKPOINT_KEYS,
 }
 
@@ -47,6 +49,8 @@ class Config:
     color_tolerance: int = 10
     patch_radius: int = 3
     match_fraction: float = 0.34
+    toggle_sound: str | None = None
+    toggle_bell: bool = False
     checkpoints: dict[str, tuple[int, int]] = field(
         default_factory=lambda: dict(DEFAULT_CHECKPOINTS)
     )
@@ -150,6 +154,13 @@ def load(path: str | Path = ".env", environ: dict[str, str] | None = None) -> Co
     if "MATCH_FRACTION" in values:
         match_fraction = _parse_fraction("MATCH_FRACTION", values["MATCH_FRACTION"])
 
+    toggle_sound = DEFAULT_CONFIG.toggle_sound
+    if "TOGGLE_SOUND" in values:
+        toggle_sound = values["TOGGLE_SOUND"]
+    toggle_bell = DEFAULT_CONFIG.toggle_bell
+    if "TOGGLE_BELL" in values:
+        toggle_bell = _parse_bool("TOGGLE_BELL", values["TOGGLE_BELL"])
+
     return Config(
         notifications=notifications,
         auto_confirm=auto_confirm,
@@ -157,5 +168,7 @@ def load(path: str | Path = ".env", environ: dict[str, str] | None = None) -> Co
         color_tolerance=tolerance,
         patch_radius=patch_radius,
         match_fraction=match_fraction,
+        toggle_sound=toggle_sound,
+        toggle_bell=toggle_bell,
         checkpoints=checkpoints,
     )

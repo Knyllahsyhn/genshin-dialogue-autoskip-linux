@@ -74,6 +74,66 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 
 ## Installation
 
+### NixOS / Nix (Flakes)
+
+Add to your `flake.nix`:
+
+```nix
+{
+  inputs.genshin-autoskip.url = "github:j-a-sunny/genshin-dialogue-autoskip-linux";
+  outputs = { self, nixpkgs, genshin-autoskip, ... }: {
+    # System-wide (NixOS configuration.nix)
+    nixosConfigurations.yourhost = nixpkgs.lib.nixosSystem {
+      modules = [
+        ({ pkgs, ... }: {
+          environment.systemPackages = [ genshin-autoskip.packages.x86_64-linux.default ];
+          # Required for uinput access
+          hardware.uinput.enable = true;
+          users.users.youruser.extraGroups = [ "input" ];
+        })
+        genshin-autoskip.nixosModules.default
+      ];
+    };
+    
+    # Or with home-manager
+    homeConfigurations.youruser = home-manager.lib.homeManagerConfiguration {
+      modules = [
+        ({ pkgs, ... }: {
+          home.packages = [ genshin-autoskip.packages.x86_64-linux.default ];
+        })
+        genshin-autoskip.homeManagerModules.default
+      ];
+    };
+  };
+}
+```
+
+Or install imperatively:
+
+```bash
+# With nix profile (user)
+nix profile install github:j-a-sunny/genshin-dialogue-autoskip-linux
+
+# With nix-shell (temporary)
+nix-shell -p genshin-autoskip --run "genshin-autoskip"
+
+# Build locally from this repo
+nix build .#genshin-autoskip
+./result/bin/genshin-autoskip
+```
+
+### Development Shell
+
+```bash
+# Enter dev environment with all dependencies
+nix develop
+
+# Or with direnv (add to .envrc)
+# use flake
+```
+
+### uv (pip-based, original method)
+
 ```bash
 uv sync
 ```
@@ -94,6 +154,8 @@ cp .env.example .env
 | `COLOR_TOLERANCE` | `10` | Allowed per-channel color deviation |
 | `PATCH_RADIUS` | `3` | Half-size of the pixel box sampled per checkpoint (3 → 7x7) |
 | `MATCH_FRACTION` | `0.34` | Fraction of the box that must match for a checkpoint to trigger |
+| `TOGGLE_SOUND` | `""` (empty) | Path to a sound file to play on toggle (F8/F9). Played via `paplay`/`pw-play`/`play`. Set to empty to disable. |
+| `TOGGLE_BELL` | `false` | Ring terminal bell on toggle (F8/F9). |
 | `CHECKPOINT_*` | see `.env.example` | Checkpoint coordinates in 1080p reference space |
 
 Every key is optional. Environment variables with the same names override
