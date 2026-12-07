@@ -6,3 +6,5 @@ calibration.png
 # internal working artifacts, kept local only
 .local
 .env
+result
+standard input
