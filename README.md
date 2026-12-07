@@ -9,10 +9,11 @@ Linux port of [1hubert/genshin-dialogue-autoskip](https://github.com/1hubert/gen
 - Periodically reads the **top-left area of the Genshin window** with `Xlib` (X11 / XWayland) or the **PipeWire portal** (native Wayland) and pixel-diffs it against a known reference patch.
 - When the **playing icon** appears (dialogue / choice UI), it presses a key to skip.
 - Uses **human-like random timings** between presses and periodic short breaks to mimic a player.
-- Uses **`/dev/uinput`** to inject keystrokes (no X11 required — works in Wayland).
+- Uses **`/dev/uinput`** to inject keystrokes.
+- Works on both X11 and Wayland.
 
 ## Requirements
-- Linux + **Wine**, **Heroic**, **Lutris**, or **ProtonUp-Qt** running Genshin (or native).
+- Linux + **Wine**, **Heroic**, **Lutris**, or **ProtonUp-Qt** running Genshin.
 - Genshin window **maximized or fullscreen** is easiest (the top-left anchor must be visible).
 - **X11 / XWayland**: X11 access. **Native Wayland**: `pipewire`/`wireplumber` running.
 
