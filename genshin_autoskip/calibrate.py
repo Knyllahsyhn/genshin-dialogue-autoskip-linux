@@ -23,6 +23,9 @@ def main() -> int:
         "dialogue_icon_lower": detector.WHITE,
         "dialogue_icon_higher": detector.WHITE,
         "loading_screen": detector.WHITE,
+        "narration_arrow": "orange",
+        "narration_black_left": detector.BLACK,
+        "narration_black_right": detector.BLACK,
     }
 
     finder = WindowFinder(grace=0.0)
@@ -52,11 +55,16 @@ def main() -> int:
             fraction = None
             marker = "?"
         else:
-            hits = sum(
-                detector.color_matches(p, expected[name], cfg.color_tolerance) for p in patch
-            )
+            if name == "narration_arrow":
+                hits = sum(detector.is_arrow_color(p) for p in patch)
+            else:
+                hits = sum(
+                    detector.color_matches(p, expected[name], cfg.color_tolerance) for p in patch
+                )
             fraction = hits / len(patch)
-            marker = "OK" if fraction >= cfg.match_fraction else "!!"
+            # detector requires the black corners to be fully black
+            needed = 1.0 if name.startswith("narration_black") else cfg.match_fraction
+            marker = "OK" if fraction >= needed else "!!"
         shown = "n/a" if fraction is None else f"{fraction:.0%}"
         print(f"{name:<22} ({x},{y})    {shown:<8} {expected[name]}  [{marker}]")
         draw.rectangle(
@@ -69,6 +77,7 @@ def main() -> int:
     print("Note: 'loading_screen' should be white ONLY on loading screens,")
     print("'playing_icon' should match only during a running dialogue, and the")
     print("dialogue_icons only while answer options are visible.")
+    print("narration_* should all match only on black 'press to continue' screens.")
     return 0
 
 

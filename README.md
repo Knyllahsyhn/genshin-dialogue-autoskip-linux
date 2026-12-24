@@ -90,6 +90,7 @@ cp .env.example .env
 | --- | --- | --- |
 | `NOTIFICATIONS` | `true` | Desktop notifications on start/pause/quit |
 | `AUTO_CONFIRM` | `true` | Auto-confirm the first answer option; `false` waits for you |
+| `NARRATION_SKIP` | `true` | Advance black "press to continue" narration screens (orange arrow + black corners) |
 | `PLAYING_ICON_COLOR` | `236,229,216` | RGB of the dialogue autoplay icon |
 | `COLOR_TOLERANCE` | `10` | Allowed per-channel color deviation |
 | `PATCH_RADIUS` | `3` | Half-size of the pixel box sampled per checkpoint (3 → 7x7) |
