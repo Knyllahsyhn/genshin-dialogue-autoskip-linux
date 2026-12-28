@@ -11,6 +11,9 @@ DEFAULT_CHECKPOINTS: dict[str, tuple[int, int]] = {
     "dialogue_icon_lower": (1301, 808),
     "dialogue_icon_higher": (1301, 790),
     "loading_screen": (1200, 700),
+    "narration_arrow": (960, 1023),
+    "narration_black_left": (150, 150),
+    "narration_black_right": (1770, 150),
 }
 
 # Maps .env keys to checkpoint names.
@@ -19,11 +22,15 @@ CHECKPOINT_KEYS = {
     "CHECKPOINT_DIALOGUE_ICON_LOWER": "dialogue_icon_lower",
     "CHECKPOINT_DIALOGUE_ICON_HIGHER": "dialogue_icon_higher",
     "CHECKPOINT_LOADING_SCREEN": "loading_screen",
+    "CHECKPOINT_NARRATION_ARROW": "narration_arrow",
+    "CHECKPOINT_NARRATION_BLACK_LEFT": "narration_black_left",
+    "CHECKPOINT_NARRATION_BLACK_RIGHT": "narration_black_right",
 }
 
 KNOWN_KEYS = {
     "NOTIFICATIONS",
     "AUTO_CONFIRM",
+    "NARRATION_SKIP",
     "PLAYING_ICON_COLOR",
     "COLOR_TOLERANCE",
     "PATCH_RADIUS",
@@ -43,6 +50,7 @@ class ConfigError(Exception):
 class Config:
     notifications: bool = True
     auto_confirm: bool = True
+    narration_skip: bool = True
     playing_icon_color: tuple[int, int, int] = (236, 229, 216)
     color_tolerance: int = 10
     patch_radius: int = 3
@@ -137,6 +145,9 @@ def load(path: str | Path = ".env", environ: dict[str, str] | None = None) -> Co
     auto_confirm = DEFAULT_CONFIG.auto_confirm
     if "AUTO_CONFIRM" in values:
         auto_confirm = _parse_bool("AUTO_CONFIRM", values["AUTO_CONFIRM"])
+    narration_skip = DEFAULT_CONFIG.narration_skip
+    if "NARRATION_SKIP" in values:
+        narration_skip = _parse_bool("NARRATION_SKIP", values["NARRATION_SKIP"])
     color = DEFAULT_CONFIG.playing_icon_color
     if "PLAYING_ICON_COLOR" in values:
         color = _parse_color("PLAYING_ICON_COLOR", values["PLAYING_ICON_COLOR"])
@@ -153,6 +164,7 @@ def load(path: str | Path = ".env", environ: dict[str, str] | None = None) -> Co
     return Config(
         notifications=notifications,
         auto_confirm=auto_confirm,
+        narration_skip=narration_skip,
         playing_icon_color=color,
         color_tolerance=tolerance,
         patch_radius=patch_radius,

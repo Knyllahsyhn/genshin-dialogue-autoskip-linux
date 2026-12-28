@@ -7,6 +7,7 @@ REF_WIDTH = 1920
 REF_HEIGHT = 1080
 
 WHITE: Pixel = (255, 255, 255)
+BLACK: Pixel = (0, 0, 0)
 
 
 def scale_point(point: tuple[int, int], width: int, height: int) -> tuple[int, int]:
@@ -63,10 +64,27 @@ def is_dialogue_option_visible(
     )
 
 
+def is_arrow_color(p: Pixel) -> bool:
+    """The continue arrow is an orange gradient, so one expected color can't cover it."""
+    r, g, b = p
+    return r >= 80 and r > g > b and r - b >= 60
+
+
+def is_narration_screen(px: dict[str, list[Pixel]], cfg: Config = DEFAULT_CONFIG) -> bool:
+    """Scene colors can look like the arrow, hence the fully black corners."""
+    arrow = px["narration_arrow"]
+    return (
+        bool(arrow)
+        and sum(is_arrow_color(p) for p in arrow) / len(arrow) >= cfg.match_fraction
+        and patch_matches(px["narration_black_left"], BLACK, cfg.color_tolerance, 1.0)
+        and patch_matches(px["narration_black_right"], BLACK, cfg.color_tolerance, 1.0)
+    )
+
+
 def decide(px: dict[str, list[Pixel]] | None, cfg: Config = DEFAULT_CONFIG) -> str | None:
     """What should happen this tick?
 
-    None = do nothing, "skip" = dialogue is playing, keep advancing,
+    None = do nothing, "skip" = dialogue or narration screen is showing, keep advancing,
     "confirm" = confirm the first answer option.
     With auto_confirm disabled, visible options yield None so the user
     can pick an answer manually.
@@ -78,5 +96,7 @@ def decide(px: dict[str, list[Pixel]] | None, cfg: Config = DEFAULT_CONFIG) -> s
     if is_dialogue_option_visible(px, cfg):
         return "confirm" if cfg.auto_confirm else None
     if is_dialogue_playing(px, cfg):
+        return "skip"
+    if cfg.narration_skip and is_narration_screen(px, cfg):
         return "skip"
     return None

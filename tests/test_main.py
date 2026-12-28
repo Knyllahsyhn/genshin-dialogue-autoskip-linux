@@ -8,6 +8,9 @@ DIALOG_PX = {
     "dialogue_icon_lower": [(0, 0, 0)],
     "dialogue_icon_higher": [(0, 0, 0)],
     "loading_screen": [(0, 0, 0)],
+    "narration_arrow": [(0, 0, 0)],
+    "narration_black_left": [(0, 0, 0)],
+    "narration_black_right": [(0, 0, 0)],
 }
 
 LOADING_PX = {**DIALOG_PX, "loading_screen": [(255, 255, 255)]}
@@ -17,6 +20,9 @@ OPTIONS_PX = {
     "dialogue_icon_lower": [(255, 255, 255)],
     "dialogue_icon_higher": [(0, 0, 0)],
     "loading_screen": [(0, 0, 0)],
+    "narration_arrow": [(0, 0, 0)],
+    "narration_black_left": [(0, 0, 0)],
+    "narration_black_right": [(0, 0, 0)],
 }
 
 
